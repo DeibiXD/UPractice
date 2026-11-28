@@ -1,6 +1,7 @@
 import { menu as menuCoordinacion } from '@/features/coordinacion'
 import { menu as menuCurriculums } from '@/features/curriculums'
 import { menu as menuPerfil } from '@/features/perfil'
+import { menu as menuAdmin } from '@/features/admin'
 import type { ItemMenu } from '@/shared/navegacion/menu'
 
 /**
@@ -20,6 +21,7 @@ export const menu: ItemMenu[] = [
   ...menuPerfil,
   ...menuCurriculums,
   ...menuCoordinacion,
+  ...menuAdmin,
   // ...menuVacantes,
   // ...menuPostulaciones,
 ]
