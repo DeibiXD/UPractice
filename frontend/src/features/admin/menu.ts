@@ -2,6 +2,13 @@ import type { ItemMenu } from '@/shared/navegacion/menu'
 
 export const menu: ItemMenu[] = [
   {
+    etiqueta: 'Universidades',
+    ruta: '/admin/universidades',
+    roles: ['SuperAdmin'],
+    descripcion: 'Administre universidades, sus datos y su estado de actividad.',
+    orden: 10,
+  },
+  {
     etiqueta: 'Coordinadores',
     ruta: '/admin/coordinadores',
     roles: ['SuperAdmin'],
