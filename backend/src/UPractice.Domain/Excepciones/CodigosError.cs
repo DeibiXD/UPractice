@@ -31,6 +31,7 @@ public static class CodigosError
     public const string EmpresaNoHabilitada = "EMPRESA_NO_HABILITADA";
     public const string LimiteCurriculums = "LIMITE_CURRICULUMS";
     public const string CarreraNoPermitida = "CARRERA_NO_PERMITIDA";
+    public const string HabilitacionYaResuelta = "HABILITACION_YA_RESUELTA";
 
     // ----- 403 · lo emite el filtro de autorización (D-17) -----
     public const string CambioPasswordRequerido = "CAMBIO_PASSWORD_REQUERIDO";
