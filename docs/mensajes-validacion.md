@@ -55,6 +55,10 @@
 | `siglas` | `^[A-Z0-9]{2,15}$` | "Las siglas deben tener de 2 a 15 letras mayúsculas o dígitos." |
 | `dominioCorreo` | Dominio válido sin `@`, máx. 100 (ej. `unah.hn`) | "Ingrese un dominio válido, sin @ (ej. unah.hn)." |
 | `motivoSuspension` | Obligatorio si `activa = false`, 10–500 | "Indique el motivo (10 a 500 caracteres)." |
+| `fechaFin` (cerrar práctica, HU-07) | Requerida | "Indique la fecha de cierre." |
+| `horasCompletadas` (HU-07) | Requerido, entero de 1 a 2000 | "Indique las horas completadas (1 a 2000)." |
+| `calificacion` (HU-09, HU-E08) | Requerida, entero de 1 a 5 | "Califique de 1 a 5." |
+| `comentario` (HU-09, HU-E08) | Opcional, máx. 1000 (se recorta; vacío = sin comentario) | "Máximo 1000 caracteres." |
 
 ## Reglas semánticas (solo backend)
 
@@ -76,6 +80,8 @@ devuelve 404, sin revelar a qué empresa pertenece.
 - HU-02: cambiar los datos académicos de un perfil Verificado → 422 `PERFIL_VERIFICADO_INMUTABLE`, "Su perfil ya fue verificado; los datos académicos no se pueden cambiar." Cambiar la privacidad sin perfil académico → 422 `PERFIL_INCOMPLETO`, "Complete primero su perfil académico."
 - HU-03: más de 5 versiones activas → 422 `LIMITE_CURRICULUMS`, "Puede tener como máximo 5 versiones activas de su CV."
 - HU-C02: resolver un perfil que no está Pendiente → 422 `TRANSICION_INVALIDA`, "Solo se pueden resolver perfiles en estado Pendiente." Un estudiante de otra universidad → 404.
+- HU-07: cerrar una práctica que no está EnCurso → 422 `TRANSICION_INVALIDA`, "La práctica ya fue cerrada."
+- HU-09 / HU-E08: evaluar una práctica que no está Finalizada → 422 `PRACTICA_NO_FINALIZADA`, "Solo se puede evaluar una práctica finalizada." Evaluarla por segunda vez → 409 `EVALUACION_DUPLICADA`, "Esta práctica ya fue evaluada." La práctica de otra empresa u otro estudiante → 404.
 
 ## Errores semánticos con campo (solo backend)
 
@@ -90,6 +96,8 @@ Se devuelven como 400 en `errors`, igual que la validación sintáctica, para qu
 | `carreraId` (HU-02) | La carrera no es del catálogo activo de la universidad del estudiante | "Seleccione una carrera válida." |
 | `numeroCuenta` (HU-02) | Otro estudiante de su universidad ya lo registró | "El número de cuenta ya está registrado en su universidad." |
 | `habilidadesIds` (HU-02) | Una habilidad no existe | "Seleccione habilidades válidas." |
+| `fechaFin` (HU-07) | Es anterior al inicio de la práctica | "La fecha de cierre no puede ser anterior al inicio de la práctica." |
+| `fechaFin` (HU-07) | Es posterior a hoy (fecha de Honduras) | "La fecha de cierre no puede ser posterior a hoy." |
 
 En HU-E03, título, descripción y ubicación se validan y guardan sin espacios exteriores.
 Los campos `modalidad`, `remunerada`, `publicar` y el indicador `esRequerida` de cada habilidad

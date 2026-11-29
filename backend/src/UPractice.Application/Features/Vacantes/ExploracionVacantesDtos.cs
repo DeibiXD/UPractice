@@ -1,5 +1,6 @@
 using UPractice.Application.Comun.Contratos;
 using UPractice.Application.Features.Auth;
+using UPractice.Application.Features.Reputacion;
 using UPractice.Domain.Enums;
 
 namespace UPractice.Application.Features.Vacantes;
@@ -41,6 +42,7 @@ public sealed record VacanteDetalleDto(
     int Cupos,
     IReadOnlyList<CarreraDto> CarrerasDetalle,
     decimal? IndiceMinimo,
-    IReadOnlyList<HabilidadVacanteDto> Habilidades)
+    IReadOnlyList<HabilidadVacanteDto> Habilidades,
+    ReputacionDto ReputacionEmpresa)
     : VacanteResumenDto(Id, Titulo, Empresa, Modalidad, Ubicacion, Remunerada, Carreras,
         FechaPublicacion, FechaCierre, CumploRequisitos, YaPostulado);

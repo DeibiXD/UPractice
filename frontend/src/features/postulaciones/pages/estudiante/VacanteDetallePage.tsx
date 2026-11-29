@@ -8,6 +8,7 @@ import Typography from '@mui/material/Typography'
 import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { extraerError } from '@/shared/api/errores'
+import { ReputacionEmpresa } from '@/shared/components/Calificacion'
 import { Cargando } from '@/shared/components/Cargando'
 import { EncabezadoPagina } from '@/shared/components/EncabezadoPagina'
 import { EstadoError } from '@/shared/components/EstadoError'
@@ -75,6 +76,9 @@ export function VacanteDetallePage() {
           <Dato etiqueta="Cupos">{vacante.cupos}</Dato>
           <Dato etiqueta="Cierra">{formatearFecha(vacante.fechaCierre)}</Dato>
           <Dato etiqueta="Índice mínimo deseable">{vacante.indiceMinimo ?? 'No requerido'}</Dato>
+          <Dato etiqueta="Reputación de la empresa">
+            <ReputacionEmpresa reputacion={vacante.reputacionEmpresa} />
+          </Dato>
         </Box>
 
         <Typography variant="overline" color="text.secondary">

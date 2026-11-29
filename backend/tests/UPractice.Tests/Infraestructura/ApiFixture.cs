@@ -46,6 +46,8 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         Environment.SetEnvironmentVariable("ConnectionStrings__Postgres", cadenaConexion);
         Environment.SetEnvironmentVariable("Db__AplicarMigraciones", "true");
         Environment.SetEnvironmentVariable("Seed__Demo", "true");
+        // Las pruebas cuentan las filas del seed principal; las prácticas de demostración las crea cada prueba.
+        Environment.SetEnvironmentVariable("Seed__DemoPracticas", "false");
         Environment.SetEnvironmentVariable("Seed__DemoPassword", PasswordDemo);
         Environment.SetEnvironmentVariable("Seed__SuperAdminPassword", PasswordSuperAdmin);
         Environment.SetEnvironmentVariable("Jwt__ClaveFirma", Convert.ToBase64String(RandomNumberGenerator.GetBytes(64)));

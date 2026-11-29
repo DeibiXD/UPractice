@@ -111,7 +111,11 @@ public sealed class EscenarioPostulaciones(ApiFixture api) : IAsyncDisposable
             .Select(p => p.Id)
             .ToListAsync();
 
-        // De hijas a padres: las claves foráneas no borran en cascada.
+        // De hijas a padres: las claves foráneas no borran en cascada. Aceptar una oferta crea la práctica (HU-07).
+        var practicas = await db.Practicas.IgnoreQueryFilters().Where(p => postulaciones.Contains(p.PostulacionId)).Select(p => p.Id).ToListAsync();
+        await db.EvaluacionesEmpresa.IgnoreQueryFilters().Where(e => practicas.Contains(e.PracticaId)).ExecuteDeleteAsync();
+        await db.EvaluacionesPracticante.IgnoreQueryFilters().Where(e => practicas.Contains(e.PracticaId)).ExecuteDeleteAsync();
+        await db.Practicas.IgnoreQueryFilters().Where(p => practicas.Contains(p.Id)).ExecuteDeleteAsync();
         await db.HistorialPostulacion.IgnoreQueryFilters().Where(h => postulaciones.Contains(h.PostulacionId)).ExecuteDeleteAsync();
         await db.Postulaciones.IgnoreQueryFilters().Where(p => postulaciones.Contains(p.Id)).ExecuteDeleteAsync();
         await db.Curriculums.IgnoreQueryFilters().Where(c => estudiantes.Contains(c.EstudianteId)).ExecuteDeleteAsync();

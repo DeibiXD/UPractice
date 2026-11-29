@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using UPractice.Application.Abstracciones;
 using UPractice.Application.Comun.Contratos;
 using UPractice.Application.Features.Auth;
+using UPractice.Application.Features.Reputacion;
 using UPractice.Domain.Entidades;
 using UPractice.Domain.Excepciones;
 
@@ -61,12 +62,13 @@ internal static class ConsultasExploracionVacantes
             .OrderBy(vh => vh.Habilidad.Nombre).ThenBy(vh => vh.HabilidadId)
             .Select(vh => new HabilidadVacanteDto(vh.HabilidadId, vh.Habilidad.Nombre, vh.EsRequerida)).ToListAsync(ct);
         var habilidadesPropias = await HabilidadesPropiasAsync(db, estudiante.UsuarioId, ct);
+        var reputacion = await ConsultasReputacion.DeEmpresaAsync(db, fila.EmpresaId, ct);   // HU-10
         return new VacanteDetalleDto(
             fila.Id, fila.Titulo, new Referencia(fila.EmpresaId, fila.Empresa), fila.Modalidad, fila.Ubicacion,
             fila.Remunerada, carreras.Select(c => c.Nombre).ToArray(), fila.FechaPublicacion!.Value, fila.FechaCierre,
             CumpleRequisitos(estudiante, fila.IndiceMinimo, carreras.Select(c => c.Id),
                 habilidades.Where(h => h.EsRequerida).Select(h => h.Id), habilidadesPropias),
-            fila.YaPostulado, fila.Descripcion, fila.Cupos, carreras, fila.IndiceMinimo, habilidades);
+            fila.YaPostulado, fila.Descripcion, fila.Cupos, carreras, fila.IndiceMinimo, habilidades, reputacion);
     }
 
     private static async Task<HashSet<Guid>> HabilidadesPropiasAsync(IAppDbContext db, Guid usuarioId, CancellationToken ct) =>
