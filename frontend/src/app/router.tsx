@@ -8,6 +8,7 @@ import { rutasPrivadas as rutasCurriculums } from '@/features/curriculums'
 import { rutasPrivadas as rutasAdmin } from '@/features/admin'
 import { rutasPrivadas as rutasInicio } from '@/features/inicio'
 import { rutasPrivadas as rutasPerfil } from '@/features/perfil'
+import { rutasPrivadas as rutasPostulaciones } from '@/features/postulaciones'
 import { menu } from '@/app/menu'
 import { RutaProtegida } from '@/shared/auth/RutaProtegida'
 import { Layout } from '@/shared/components/Layout'
@@ -38,6 +39,7 @@ export const router = createBrowserRouter([
           ...rutasCurriculums,
           ...rutasCoordinacion,
           ...rutasAdmin,
+          ...rutasPostulaciones,
           // FEATURES: ...rutasVacantes, ...rutasEmpresa, ...rutasCoordinacion, ...
         ],
       },
