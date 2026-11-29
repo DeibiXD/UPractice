@@ -15,6 +15,9 @@ public static class CodigosError
     public const string SiglasEnUso = "SIGLAS_EN_USO";
     public const string DominioEnUso = "DOMINIO_EN_USO";
     public const string EvaluacionDuplicada = "EVALUACION_DUPLICADA";
+    public const string FacultadNombreEnUso = "FACULTAD_NOMBRE_EN_USO";
+    public const string CarreraNombreEnUso = "CARRERA_NOMBRE_EN_USO";
+    public const string HabilidadNombreEnUso = "HABILIDAD_NOMBRE_EN_USO";
 
     // ----- 422 · ReglaNegocioException -----
     public const string CorreoNoInstitucional = "CORREO_NO_INSTITUCIONAL";
@@ -30,6 +33,7 @@ public static class CodigosError
     public const string LimiteCurriculums = "LIMITE_CURRICULUMS";
     public const string CarreraNoPermitida = "CARRERA_NO_PERMITIDA";
     public const string PracticaNoFinalizada = "PRACTICA_NO_FINALIZADA";
+    public const string HabilitacionYaResuelta = "HABILITACION_YA_RESUELTA";
 
     // ----- 403 · lo emite el filtro de autorización (D-17) -----
     public const string CambioPasswordRequerido = "CAMBIO_PASSWORD_REQUERIDO";

@@ -2,13 +2,14 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import Alert from '@mui/material/Alert'
 import Button from '@mui/material/Button'
 import Container from '@mui/material/Container'
+import Link from '@mui/material/Link'
 import Paper from '@mui/material/Paper'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
 import Typography from '@mui/material/Typography'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Navigate, useLocation } from 'react-router-dom'
+import { Link as RouterLink, Navigate, useLocation } from 'react-router-dom'
 import { aplicarErrores, extraerError } from '@/shared/api/errores'
 import { rutaInicio } from '@/shared/auth/rutaInicio'
 import { useAuth } from '@/shared/auth/useAuth'
@@ -43,9 +44,12 @@ export function LoginPage() {
       await login(datos)
     } catch (causa) {
       const error = extraerError(causa)
-      aplicarErrores(error, setError)
-      // Si el backend señaló campos, el error ya está pintado en ellos; si no, va en el Alert.
-      if (Object.keys(error.campos).length === 0) setErrorGeneral(error.mensaje)
+      if (error.status === 401) {
+        setErrorGeneral('No se pudo iniciar sesión. Verifique sus credenciales e intente de nuevo.')
+      } else {
+        aplicarErrores(error, setError)
+        if (Object.keys(error.campos).length === 0) setErrorGeneral(error.mensaje)
+      }
     }
   })
 
@@ -80,6 +84,14 @@ export function LoginPage() {
           <Button type="submit" variant="contained" size="large" disabled={!isValid || isSubmitting}>
             {isSubmitting ? 'Ingresando…' : 'Ingresar'}
           </Button>
+          <Stack spacing={1} sx={{ alignItems: 'center' }}>
+            <Link component={RouterLink} to="/registro/estudiante" underline="hover">
+              Registrarse como Estudiante
+            </Link>
+            <Link component={RouterLink} to="/registro/empresa" underline="hover">
+              Registrar Empresa
+            </Link>
+          </Stack>
         </Stack>
       </Paper>
     </Container>

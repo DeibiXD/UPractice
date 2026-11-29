@@ -46,9 +46,11 @@ public sealed class ActualizarVacanteHandler(IAppDbContext db, ICurrentUser actu
             throw new ReglaNegocioException(CodigosError.TransicionInvalida,
                 "Solo se pueden editar vacantes en Borrador o Pausada.");
 
-        await ReglasVacante.ValidarSeleccionAsync(db, request.CarrerasIds, request.Habilidades, false, ct);
         await db.VacanteCarreras.Where(c => c.VacanteId == id).LoadAsync(ct);
         await db.VacanteHabilidades.Where(h => h.VacanteId == id).LoadAsync(ct);
+        var carrerasActuales = vacante.Carreras.Select(c => c.CarreraId).ToHashSet();
+        await ReglasVacante.ValidarSeleccionAsync(
+            db, request.CarrerasIds, request.Habilidades, false, ct, carrerasActuales);
         vacante.Titulo = request.Titulo.Trim();
         vacante.Descripcion = request.Descripcion.Trim();
         vacante.Modalidad = request.Modalidad;
@@ -59,7 +61,6 @@ public sealed class ActualizarVacanteHandler(IAppDbContext db, ICurrentUser actu
         vacante.FechaCierre = request.FechaCierre;
 
         var carrerasNuevas = request.CarrerasIds.ToHashSet();
-        var carrerasActuales = vacante.Carreras.Select(c => c.CarreraId).ToHashSet();
         foreach (var carrera in vacante.Carreras.Where(c => !carrerasNuevas.Contains(c.CarreraId)).ToArray())
             db.VacanteCarreras.Remove(carrera);
         foreach (var carreraId in carrerasNuevas.Except(carrerasActuales))
@@ -94,7 +95,9 @@ public sealed class CambiarEstadoVacanteHandler(IAppDbContext db, ICurrentUser a
             if (vacante.FechaCierre < hoy)
                 throw new ReglaNegocioException(CodigosError.VacanteNoDisponible,
                     "La vacante está vencida y no se puede publicar.");
-            await ReglasVacante.ValidarSeleccionAsync(db, vacante.Carreras.Select(c => c.CarreraId).ToArray(), [], true, ct);
+            await ReglasVacante.ValidarSeleccionAsync(db,
+                vacante.Carreras.Select(c => c.CarreraId).ToArray(), [], true, ct,
+                vacante.Carreras.Select(c => c.CarreraId).ToHashSet());
             vacante.FechaPublicacion ??= fecha.UtcAhora();
         }
         vacante.Estado = request.NuevoEstado;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { esquemaCambiarPassword, esquemaLogin } from './auth'
+import { esquemaCambiarPassword, esquemaLogin, esquemaRegistroEstudiante } from './auth'
 
 // Los mensajes deben ser idénticos a los de backend/.../Features/Auth/Validadores.cs
 // y a docs/mensajes-validacion.md.
@@ -51,5 +51,40 @@ describe('esquemaCambiarPassword', () => {
     expect(mensajes(esquemaCambiarPassword.safeParse({ ...valido, passwordActual: '' })).passwordActual).toBe(
       'Ingrese su contraseña actual.',
     )
+  })
+})
+
+describe('esquemaRegistroEstudiante', () => {
+  const valido = {
+    nombre1: 'Ana',
+    nombre2: '',
+    apellido1: 'López',
+    apellido2: '',
+    correo: 'ana@unah.hn',
+    password: 'ClaveSegura1',
+    confirmarPassword: 'ClaveSegura1',
+  }
+
+  it('acepta los datos de registro y nombres opcionales vacíos', () => {
+    expect(esquemaRegistroEstudiante.safeParse(valido).success).toBe(true)
+  })
+
+  it('valida nombres obligatorios y opcionales con los límites del backend', () => {
+    expect(mensajes(esquemaRegistroEstudiante.safeParse({ ...valido, nombre1: 'A' })).nombre1).toBe(
+      'Debe tener entre 2 y 50 letras.',
+    )
+    expect(mensajes(esquemaRegistroEstudiante.safeParse({ ...valido, apellido2: 'a'.repeat(51) })).apellido2).toBe(
+      'Máximo 50 letras.',
+    )
+  })
+
+  it('valida la contraseña y su confirmación', () => {
+    expect(mensajes(esquemaRegistroEstudiante.safeParse({ ...valido, password: 'insegura' })).password).toBe(
+      MENSAJE_PASSWORD,
+    )
+    expect(
+      mensajes(esquemaRegistroEstudiante.safeParse({ ...valido, confirmarPassword: 'OtraClave1' }))
+        .confirmarPassword,
+    ).toBe('Las contraseñas no coinciden.')
   })
 })

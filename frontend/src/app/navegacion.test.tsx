@@ -31,6 +31,8 @@ function pintar(rol: Rol, entradas: ItemMenu[] = menu): string {
     usuario: usuario(rol),
     cargando: false,
     login: async () => usuario(rol),
+    registrarEmpresa: async () => usuario(rol),
+    registrarEstudiante: async () => usuario(rol),
     cambiarPassword: async () => usuario(rol),
     logout: () => {},
   }
