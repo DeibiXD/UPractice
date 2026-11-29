@@ -14,6 +14,9 @@ public static class CodigosError
     public const string PostulacionDuplicada = "POSTULACION_DUPLICADA";
     public const string SiglasEnUso = "SIGLAS_EN_USO";
     public const string DominioEnUso = "DOMINIO_EN_USO";
+    public const string FacultadNombreEnUso = "FACULTAD_NOMBRE_EN_USO";
+    public const string CarreraNombreEnUso = "CARRERA_NOMBRE_EN_USO";
+    public const string HabilidadNombreEnUso = "HABILIDAD_NOMBRE_EN_USO";
 
     // ----- 422 · ReglaNegocioException -----
     public const string CorreoNoInstitucional = "CORREO_NO_INSTITUCIONAL";

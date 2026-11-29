@@ -205,6 +205,106 @@ public sealed class AdminUniversidadesTests(ApiFixture api)
         Assert.True(actualizar.GetProperty("responses").TryGetProperty("409", out _));
         Assert.True(estado.GetProperty("responses").TryGetProperty("200", out _));
         Assert.True(estado.GetProperty("responses").TryGetProperty("404", out _));
+
+        var facultades = rutas.GetProperty("/api/v1/admin/universidades/{id}/facultades");
+        Assert.True(facultades.TryGetProperty("get", out _));
+        Assert.True(facultades.GetProperty("post").GetProperty("responses").TryGetProperty("409", out _));
+        Assert.True(rutas.GetProperty("/api/v1/admin/facultades/{id}").GetProperty("put")
+            .GetProperty("responses").TryGetProperty("404", out _));
+        Assert.True(rutas.GetProperty("/api/v1/admin/facultades/{id}/carreras").TryGetProperty("post", out _));
+        Assert.True(rutas.GetProperty("/api/v1/admin/carreras/{id}").GetProperty("put")
+            .GetProperty("responses").TryGetProperty("409", out _));
+        Assert.True(rutas.GetProperty("/api/v1/admin/carreras/{id}/estado").TryGetProperty("patch", out _));
+        Assert.True(rutas.GetProperty("/api/v1/admin/habilidades").GetProperty("post")
+            .GetProperty("responses").TryGetProperty("409", out _));
+        Assert.True(rutas.GetProperty("/api/v1/admin/habilidades/{id}").GetProperty("put")
+            .GetProperty("responses").TryGetProperty("404", out _));
+    }
+
+    [Fact]
+    public async Task Administra_facultades_carreras_y_habilidades_con_nombres_normalizados()
+    {
+        var cliente = await ClienteSuperAdminAsync();
+        Guid universidadId;
+        await using (var db = api.CrearContextoSinUsuario())
+        {
+            universidadId = await db.Universidades.Where(u => u.Siglas == "UNAH")
+                .Select(u => u.Id).SingleAsync();
+        }
+
+        var facultadRespuesta = await cliente.PostAsJsonAsync(
+            $"/api/v1/admin/universidades/{universidadId}/facultades",
+            new { nombre = "  Ingeniería   de Sistemas  " });
+        Assert.Equal(HttpStatusCode.Created, facultadRespuesta.StatusCode);
+        var facultad = await facultadRespuesta.Content.ReadFromJsonAsync<JsonElement>();
+        var facultadId = facultad.GetProperty("id").GetGuid();
+        Assert.Equal("Ingeniería de Sistemas", facultad.GetProperty("nombre").GetString());
+        Assert.Empty(facultad.GetProperty("carreras").EnumerateArray());
+
+        var facultadDuplicada = await cliente.PostAsJsonAsync(
+            $"/api/v1/admin/universidades/{universidadId}/facultades",
+            new { nombre = "ingeniería de sistemas" });
+        Assert.Equal(HttpStatusCode.Conflict, facultadDuplicada.StatusCode);
+        Assert.Equal("FACULTAD_NOMBRE_EN_USO",
+            (await facultadDuplicada.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+
+        var carreraRespuesta = await cliente.PostAsJsonAsync(
+            $"/api/v1/admin/facultades/{facultadId}/carreras",
+            new { nombre = "  Ingeniería   de Software " });
+        Assert.Equal(HttpStatusCode.Created, carreraRespuesta.StatusCode);
+        var carrera = await carreraRespuesta.Content.ReadFromJsonAsync<JsonElement>();
+        var carreraId = carrera.GetProperty("id").GetGuid();
+        Assert.True(carrera.GetProperty("activa").GetBoolean());
+
+        var carreraDuplicada = await cliente.PostAsJsonAsync(
+            $"/api/v1/admin/facultades/{facultadId}/carreras",
+            new { nombre = "ingeniería de software" });
+        Assert.Equal(HttpStatusCode.Conflict, carreraDuplicada.StatusCode);
+        Assert.Equal("CARRERA_NOMBRE_EN_USO",
+            (await carreraDuplicada.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+
+        var carreraActualizada = await cliente.PutAsJsonAsync(
+            $"/api/v1/admin/carreras/{carreraId}", new { nombre = "Ciencias de Datos" });
+        Assert.Equal(HttpStatusCode.OK, carreraActualizada.StatusCode);
+        Assert.Equal("Ciencias de Datos",
+            (await carreraActualizada.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("nombre").GetString());
+
+        var desactivada = await cliente.PatchAsJsonAsync(
+            $"/api/v1/admin/carreras/{carreraId}/estado", new { activa = false });
+        Assert.Equal(HttpStatusCode.OK, desactivada.StatusCode);
+        Assert.False((await desactivada.Content.ReadFromJsonAsync<JsonElement>())
+            .GetProperty("activa").GetBoolean());
+
+        var facultades = await cliente.GetFromJsonAsync<JsonElement>(
+            $"/api/v1/admin/universidades/{universidadId}/facultades");
+        var carreraEnAdmin = Assert.Single(facultades.EnumerateArray()
+            .Single(f => f.GetProperty("id").GetGuid() == facultadId)
+            .GetProperty("carreras").EnumerateArray());
+        Assert.Equal(carreraId, carreraEnAdmin.GetProperty("id").GetGuid());
+        Assert.False(carreraEnAdmin.GetProperty("activa").GetBoolean());
+
+        var catalogoCarreras = await cliente.GetFromJsonAsync<List<JsonElement>>(
+            "/api/v1/catalogos/carreras");
+        Assert.DoesNotContain(catalogoCarreras!, c => c.GetProperty("id").GetGuid() == carreraId);
+
+        var habilidadNombre = $"Habilidad HU {Guid.NewGuid():N}";
+        var habilidadRespuesta = await cliente.PostAsJsonAsync(
+            "/api/v1/admin/habilidades", new { nombre = habilidadNombre });
+        Assert.Equal(HttpStatusCode.Created, habilidadRespuesta.StatusCode);
+        var habilidad = await habilidadRespuesta.Content.ReadFromJsonAsync<JsonElement>();
+        var habilidadId = habilidad.GetProperty("id").GetGuid();
+
+        var habilidadDuplicada = await cliente.PostAsJsonAsync(
+            "/api/v1/admin/habilidades", new { nombre = $"  {habilidadNombre.ToUpperInvariant()}  " });
+        Assert.Equal(HttpStatusCode.Conflict, habilidadDuplicada.StatusCode);
+        Assert.Equal("HABILIDAD_NOMBRE_EN_USO",
+            (await habilidadDuplicada.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+
+        var habilidadActualizada = await cliente.PutAsJsonAsync(
+            $"/api/v1/admin/habilidades/{habilidadId}", new { nombre = $"{habilidadNombre} actualizada" });
+        Assert.Equal(HttpStatusCode.OK, habilidadActualizada.StatusCode);
+        Assert.Equal($"{habilidadNombre} actualizada",
+            (await habilidadActualizada.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("nombre").GetString());
     }
 
     [Fact]

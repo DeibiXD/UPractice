@@ -210,6 +210,37 @@ public sealed class GestionVacantesTests(ApiFixture api)
         }
     }
 
+    [Fact]
+    public async Task Editar_conserva_carreras_inactivas_ya_asignadas_y_rechaza_nuevas()
+    {
+        await using var escenario = await EscenarioGestionVacantes.CrearAsync(api);
+        using var cliente = await escenario.ClienteAsync();
+        var vacante = await escenario.VacanteAsync();
+
+        await using (var db = api.CrearContextoSinUsuario())
+        {
+            var carreras = await db.Carreras
+                .Where(c => c.Id == escenario.Datos.CarreraA.Id || c.Id == escenario.CarreraNueva.Id)
+                .ToListAsync();
+            foreach (var carrera in carreras) carrera.Activa = false;
+            await db.SaveChangesAsync();
+        }
+
+        var conservar = escenario.Edicion() with { CarrerasIds = [escenario.Datos.CarreraA.Id] };
+        using var conservada = await cliente.PutAsJsonAsync($"{Ruta}/{vacante.Id}", conservar, Json);
+        Assert.Equal(HttpStatusCode.OK, conservada.StatusCode);
+        Assert.Equal(escenario.Datos.CarreraA.Id,
+            Assert.Single((await escenario.GuardadaAsync(vacante.Id)).Carreras).CarreraId);
+
+        var agregar = escenario.Edicion() with { CarrerasIds = [escenario.CarreraNueva.Id] };
+        using var rechazada = await cliente.PutAsJsonAsync($"{Ruta}/{vacante.Id}", agregar, Json);
+        Assert.Equal(HttpStatusCode.BadRequest, rechazada.StatusCode);
+        var problema = await rechazada.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(problema.GetProperty("errors").TryGetProperty("carrerasIds", out _));
+        Assert.Equal(escenario.Datos.CarreraA.Id,
+            Assert.Single((await escenario.GuardadaAsync(vacante.Id)).Carreras).CarreraId);
+    }
+
     [Theory]
     [InlineData(EstadoVacante.Publicada, 10)]
     [InlineData(EstadoVacante.Publicada, -1)]
@@ -392,7 +423,7 @@ public sealed class GestionVacantesTests(ApiFixture api)
     }
 
     [Fact]
-    public async Task Publicar_rechaza_carrera_inactiva_con_error_de_campo()
+    public async Task Publicar_conserva_carrera_inactiva_que_ya_estaba_asignada()
     {
         await using var escenario = await EscenarioGestionVacantes.CrearAsync(api, carreraActiva: false);
         using var cliente = await escenario.ClienteAsync();
@@ -400,9 +431,8 @@ public sealed class GestionVacantesTests(ApiFixture api)
 
         using var respuesta = await CambiarAsync(cliente, vacante.Id, EstadoVacante.Publicada);
 
-        var problema = await ProblemaAsync(respuesta, HttpStatusCode.BadRequest);
-        Assert.True(problema.GetProperty("errors").TryGetProperty("carrerasIds", out _));
-        Assert.Equal(EstadoVacante.Borrador, (await escenario.GuardadaAsync(vacante.Id)).Estado);
+        Assert.Equal(HttpStatusCode.NoContent, respuesta.StatusCode);
+        Assert.Equal(EstadoVacante.Publicada, (await escenario.GuardadaAsync(vacante.Id)).Estado);
     }
 
     [Theory]

@@ -34,7 +34,8 @@ internal static class ReglasVacante
         estado == EstadoVacante.Publicada && cierre < hoy ? EstadoVacante.Cerrada : estado;
 
     public static async Task<Seleccion> ValidarSeleccionAsync(IAppDbContext db,
-        Guid[] carrerasIds, HabilidadVacanteRequest[] habilidadesSolicitadas, bool publicar, CancellationToken ct)
+        Guid[] carrerasIds, HabilidadVacanteRequest[] habilidadesSolicitadas, bool publicar, CancellationToken ct,
+        IReadOnlySet<Guid>? carrerasInactivasPermitidas = null)
     {
         var carreras = await db.Carreras.AsNoTracking().Where(c => carrerasIds.Contains(c.Id))
             .Select(c => new
@@ -47,7 +48,8 @@ internal static class ReglasVacante
             .Select(h => new { h.Id, h.Nombre }).ToListAsync(ct);
 
         List<ValidationFailure> errores = [];
-        if (carreras.Count == 0 || carreras.Count != carrerasIds.Length || carreras.Any(c => !c.Activa || !c.UniversidadActiva))
+        if (carreras.Count == 0 || carreras.Count != carrerasIds.Length
+            || carreras.Any(c => (!c.Activa && carrerasInactivasPermitidas?.Contains(c.Id) != true) || !c.UniversidadActiva))
             errores.Add(new ValidationFailure("carrerasIds", MensajesVacantes.CarrerasInvalidas));
         if (habilidades.Count != habilidadesIds.Length)
             errores.Add(new ValidationFailure("habilidades", MensajesVacantes.HabilidadesInvalidas));
