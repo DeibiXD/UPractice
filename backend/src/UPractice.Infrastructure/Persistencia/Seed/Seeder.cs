@@ -27,7 +27,13 @@ internal sealed partial class Seeder(AppDbContext db, IHasherPassword hasher, IC
         await SembrarUniversidadesAsync(ct);
         await SembrarSuperAdminAsync(ct);
         if (configuration.GetValue<bool>("Seed:Demo"))
+        {
             await SembrarDemoAsync(ct);
+            // Prácticas del ciclo anterior con evaluaciones, para que los rankings no salgan vacíos.
+            // Las pruebas lo apagan (Seed:DemoPracticas = false) porque cuentan las filas del seed principal.
+            if (configuration.GetValue("Seed:DemoPracticas", true))
+                await SembrarPracticasDemoAsync(ct);
+        }
     }
 
     private async Task SembrarUniversidadesAsync(CancellationToken ct)

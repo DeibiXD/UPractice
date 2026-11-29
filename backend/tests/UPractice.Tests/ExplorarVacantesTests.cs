@@ -198,8 +198,10 @@ public sealed class ExplorarVacantesTests(ApiFixture api)
         var nombresResumen = new[] { "id", "titulo", "empresa", "modalidad", "ubicacion", "remunerada",
             "carreras", "fechaPublicacion", "fechaCierre", "cumploRequisitos", "yaPostulado" };
         Assert.Equal(nombresResumen.Order(), item.EnumerateObject().Select(p => p.Name).Order());
-        Assert.Equal(nombresResumen.Concat(["descripcion", "cupos", "carrerasDetalle", "indiceMinimo", "habilidades"]).Order(),
+        Assert.Equal(nombresResumen.Concat(["descripcion", "cupos", "carrerasDetalle", "indiceMinimo", "habilidades", "reputacionEmpresa"]).Order(),
             detalle.EnumerateObject().Select(p => p.Name).Order());
+        // HU-10: la reputación es un agregado; sin evaluaciones, el promedio es null.
+        Assert.Equal(["promedio", "totalEvaluaciones"], detalle.GetProperty("reputacionEmpresa").EnumerateObject().Select(p => p.Name).Order());
         foreach (var dto in new[] { item, detalle })
         {
             Assert.Equal(vacante.Id, dto.GetProperty("id").GetGuid());
