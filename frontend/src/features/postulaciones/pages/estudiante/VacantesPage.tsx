@@ -3,14 +3,17 @@ import Chip from '@mui/material/Chip'
 import Paper from '@mui/material/Paper'
 import Stack from '@mui/material/Stack'
 import TextField from '@mui/material/TextField'
+import { useQuery } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { extraerError } from '@/shared/api/errores'
 import type { FiltroVacantesQuery, Modalidad, VacanteResumenDto } from '@/shared/api/types'
+import { useAuth } from '@/shared/auth/useAuth'
 import { EncabezadoPagina } from '@/shared/components/EncabezadoPagina'
 import { Paginacion } from '@/shared/components/Paginacion'
 import { TablaDatos, type ColumnaTabla } from '@/shared/components/TablaDatos'
 import { formatearFecha } from '@/shared/lib/formatos'
+import { postulacionesApi } from '../../api'
 import { useVacantes } from '../../hooks'
 import { etiquetaModalidad } from '../../lib/transiciones'
 
@@ -40,21 +43,30 @@ const columnas: ColumnaTabla<VacanteResumenDto>[] = [
 ]
 
 /**
- * Explorar vacantes (estudiante). Pantalla provisional de HU-04 para que el flujo de postulación
- * pueda probarse de punta a punta; si HU-04 entrega la suya, reemplaza esta y conserva <BotonPostular>.
+ * HU-04: explorar vacantes. El filtro global ya deja solo las publicadas, vigentes y de empresas aprobadas en la
+ * universidad del estudiante; aquí se filtra por texto, carrera, modalidad y remuneración, de 10 en 10.
  */
 export function VacantesPage() {
   const navigate = useNavigate()
   const [filtro, setFiltro] = useState<FiltroVacantesQuery>({ pagina: 1, tamanoPagina: TAMANO_PAGINA })
+  const { usuario } = useAuth()
+  const universidadId = usuario?.universidad?.id
   const [busqueda, setBusqueda] = useState('')
+  const [carreraId, setCarreraId] = useState('')
   const [modalidad, setModalidad] = useState('')
   const [remunerada, setRemunerada] = useState('')
   const consulta = useVacantes(filtro)
+  const carreras = useQuery({
+    queryKey: ['catalogos', 'carreras', universidadId],
+    queryFn: () => postulacionesApi.carrerasDeUniversidad(universidadId!),
+    enabled: Boolean(universidadId),
+  })
 
   const buscar = (evento: FormEvent) => {
     evento.preventDefault()
     setFiltro({
       busqueda: busqueda.trim() || undefined,
+      carreraId: carreraId || undefined,
       modalidad: (modalidad || undefined) as Modalidad | undefined,
       remunerada: remunerada === '' ? undefined : remunerada === 'si',
       pagina: 1,
@@ -83,10 +95,25 @@ export function VacantesPage() {
           />
           <TextField
             select
+            label="Carrera"
+            value={carreraId}
+            onChange={(e) => setCarreraId(e.target.value)}
+            slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
+            sx={{ minWidth: 220 }}
+          >
+            <option value="">Todas</option>
+            {(carreras.data ?? []).map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.nombre}
+              </option>
+            ))}
+          </TextField>
+          <TextField
+            select
             label="Modalidad"
             value={modalidad}
             onChange={(e) => setModalidad(e.target.value)}
-            slotProps={{ select: { native: true } }}
+            slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
             sx={{ minWidth: 160 }}
           >
             <option value="">Todas</option>
@@ -99,7 +126,7 @@ export function VacantesPage() {
             label="Remuneración"
             value={remunerada}
             onChange={(e) => setRemunerada(e.target.value)}
-            slotProps={{ select: { native: true } }}
+            slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
             sx={{ minWidth: 160 }}
           >
             <option value="">Todas</option>

@@ -8,10 +8,18 @@ import { renderEnRuta } from '@/test/render'
 import { postulacionesApi as api } from '../../api'
 import { VacantesPage } from './VacantesPage'
 
-vi.mock('../../api', () => ({ postulacionesApi: { listarVacantes: vi.fn() } }))
+vi.mock('../../api', () => ({ postulacionesApi: { listarVacantes: vi.fn(), carrerasDeUniversidad: vi.fn() } }))
+// La página lee la universidad del estudiante de su sesión para ofrecer sus carreras.
+vi.mock('@/shared/auth/useAuth', () => ({ useAuth: () => ({ usuario: { universidad: { id: 'u1', nombre: 'UNAH' } } }) }))
 
 afterEach(cleanup)
-beforeEach(() => vi.clearAllMocks())
+beforeEach(() => {
+  vi.clearAllMocks()
+  vi.mocked(api.carrerasDeUniversidad).mockResolvedValue([
+    { id: 'c1', nombre: 'Ingeniería en Sistemas', facultad: 'Ingeniería', universidadId: 'u1' },
+    { id: 'c2', nombre: 'Contaduría Pública', facultad: 'Ciencias Económicas', universidadId: 'u1' },
+  ])
+})
 
 const pagina = (items = [vacanteResumen()], totalPaginas = 1) => ({
   items,
@@ -73,6 +81,18 @@ describe('VacantesPage', () => {
         tamanoPagina: 10,
       }),
     )
+  })
+
+  it('ofrece las carreras de su universidad y filtra por la elegida', async () => {
+    vi.mocked(api.listarVacantes).mockResolvedValue(pagina())
+    montar()
+    await screen.findByText('Desarrollador Web')
+    expect(api.carrerasDeUniversidad).toHaveBeenCalledWith('u1')
+
+    await screen.findByRole('option', { name: 'Contaduría Pública' })
+    await userEvent.selectOptions(screen.getByLabelText('Carrera'), 'c2')
+    await userEvent.click(screen.getByRole('button', { name: 'Buscar' }))
+    await waitFor(() => expect(api.listarVacantes).toHaveBeenLastCalledWith(expect.objectContaining({ carreraId: 'c2', pagina: 1 })))
   })
 
   it('"No remuneradas" se envía como remunerada=false', async () => {

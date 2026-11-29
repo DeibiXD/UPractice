@@ -15,7 +15,7 @@ import { TablaDatos, type ColumnaTabla } from '@/shared/components/TablaDatos'
 import { useNotificar } from '@/shared/notificaciones/useNotificar'
 import { adminApi } from '../api'
 import { CrearCoordinadorDialog } from '../components/CrearCoordinadorDialog'
-import { CuentaCreadaDialog } from '../components/CuentaCreadaDialog'
+import { CuentaCreadaDialog } from '@/shared/components/CuentaCreadaDialog'
 
 type Accion = { tipo: 'estado' | 'password'; coordinador: CoordinadorAdminDto }
 

@@ -8,4 +8,11 @@ export const menu: ItemMenu[] = [
     descripcion: 'Consulte y solicite habilitaciones ante universidades.',
     orden: 10,
   },
+  {
+    etiqueta: 'Usuarios',
+    ruta: '/empresa/usuarios',
+    roles: ['AdminEmpresa'],
+    descripcion: 'Cree y desactive las cuentas de sus reclutadores.',
+    orden: 40,
+  },
 ]
