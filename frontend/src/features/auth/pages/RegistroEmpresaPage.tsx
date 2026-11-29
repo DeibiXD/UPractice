@@ -145,7 +145,7 @@ export function RegistroEmpresaPage() {
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
             <TextField
               label="RTN (14 dígitos)"
-              inputProps={{ maxLength: 14, inputMode: 'numeric' }}
+              slotProps={{ htmlInput: { maxLength: 14, inputMode: 'numeric' } }}
               fullWidth
               {...register('rtn')}
               error={Boolean(errors.rtn)}
