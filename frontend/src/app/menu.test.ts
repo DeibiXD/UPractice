@@ -3,8 +3,9 @@ import { menuParaRol } from '@/shared/navegacion/menu'
 import { menu } from './menu'
 
 describe('menú de la aplicación', () => {
-  it('el estudiante ve Vacantes y Mis postulaciones, en ese orden', () => {
-    expect(menuParaRol(menu, 'Estudiante').map((i) => i.etiqueta)).toEqual(['Vacantes', 'Mis postulaciones'])
+  it('el estudiante ve primero Vacantes y luego Mis postulaciones', () => {
+    // Otras features (perfil, currículums) agregan entradas después; aquí solo importa el inicio del menú.
+    expect(menuParaRol(menu, 'Estudiante').map((i) => i.etiqueta).slice(0, 2)).toEqual(['Vacantes', 'Mis postulaciones'])
   })
 
   it('los usuarios de empresa ven Postulantes', () => {
