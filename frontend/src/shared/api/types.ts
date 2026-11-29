@@ -276,18 +276,24 @@ export interface SolicitarHabilitacionRequest { universidadId: Guid; }
 // ===== Coordinación =====
 export interface SolicitudHabilitacionDto {
   id: Guid;
-  empresa: {
-    id: Guid;
-    nombreComercial: string;
-    razonSocial: string;
-    rtn: string;
-    sector: string;
-    sitioWeb: string | null;
-  };
   estado: EstadoHabilitacion;
   fechaSolicitud: FechaISO;
+  motivoRechazo: string | null;
+  fechaResolucion: FechaISO | null;
+  resueltaPorNombre: string | null;
+  empresaId: Guid;
+  nombreComercial: string;
+  razonSocial: string;
+  rtn: string;
+  sector: string;
+  sitioWeb: string | null;
+  activa: boolean;
 }
-export interface ResolverHabilitacionRequest { aprobar: boolean; motivoRechazo?: string | null; }
+export interface HabilitacionCoordinacionDto extends SolicitudHabilitacionDto {}
+export interface ResolverHabilitacionRequest {
+  estado: 'Aprobada' | 'Rechazada';
+  motivoRechazo?: string | null;
+}
 export interface EstudianteVerificacionDto {
   usuarioId: Guid;
   nombreCompleto: string;
