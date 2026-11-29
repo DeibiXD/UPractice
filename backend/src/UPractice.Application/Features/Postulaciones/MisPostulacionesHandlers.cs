@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using UPractice.Application.Abstracciones;
+using UPractice.Domain.Entidades;
 using UPractice.Domain.Enums;
 using UPractice.Domain.Excepciones;
 using UPractice.Domain.Reglas;
@@ -72,7 +73,7 @@ public sealed class ReactivarPostulacionHandler(IAppDbContext db, ICurrentUser a
 
 /// <summary>
 /// PUT /postulaciones/{id}/oferta (HU-06). Oferta → Aceptada o Declinada. Al aceptar, el resto de las postulaciones
-/// activas del estudiante se retiran solas, porque solo puede hacer una práctica.
+/// activas del estudiante se retiran solas, porque solo puede hacer una práctica, y se crea la práctica (HU-07).
 /// </summary>
 public sealed class ResponderOfertaHandler(IAppDbContext db, ICurrentUser actual, IFechaHonduras fecha)
 {
@@ -106,6 +107,11 @@ public sealed class ResponderOfertaHandler(IAppDbContext db, ICurrentUser actual
         var anterior = postulacion.Estado;
         postulacion.Estado = destino;
         db.HistorialPostulacion.Add(ReglasPostulacion.NuevoHistorial(postulacion, anterior, destino, estudianteId, ahora));
+
+        // HU-07 (alcance reducido): la práctica nace al aceptar la oferta y empieza ese día. La empresa la cierra después.
+        if (aceptar)
+            db.Practicas.Add(new Practica { EmpresaId = postulacion.EmpresaId, PostulacionId = postulacion.Id, FechaInicio = fecha.Hoy() });
+
         await db.SaveChangesAsync(ct);
 
         return await ConsultasPostulacion.DetalleMioAsync(db, fecha.Hoy(), id, ct);

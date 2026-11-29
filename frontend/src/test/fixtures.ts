@@ -94,6 +94,7 @@ export function vacanteDetalle(cambios: Partial<VacanteDetalleDto> = {}): Vacant
       { id: 'h1', nombre: 'TypeScript', esRequerida: true },
       { id: 'h2', nombre: 'Docker', esRequerida: false },
     ],
+    reputacionEmpresa: { promedio: 4.5, totalEvaluaciones: 2 },
     ...cambios,
   }
 }

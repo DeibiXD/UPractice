@@ -139,6 +139,7 @@ export interface VacanteDetalleDto extends VacanteResumenDto {
   carrerasDetalle: CarreraDto[];
   indiceMinimo: number | null;
   habilidades: HabilidadVacanteDto[];
+  reputacionEmpresa: ReputacionDto;   // HU-10
 }
 export interface CrearVacanteRequest {
   titulo: string;
@@ -346,3 +347,54 @@ export interface EmpresaAdminDto {
   habilitaciones: { universidad: string; estado: EstadoHabilitacion }[];
 }
 export interface CambiarEstadoEmpresaRequest { activa: boolean; motivoSuspension?: string | null; }
+
+// ----- Prácticas y evaluaciones (HU-07 recortada, HU-09, HU-E08) -----
+export type EstadoPractica = 'EnCurso' | 'Finalizada' | 'Abandonada';
+export interface EvaluacionDto { calificacion: number; comentario: string | null; }
+export interface PracticaEmpresaDto {        // GET /empresa/practicas
+  id: Guid;
+  postulacionId: Guid;
+  estudiante: string;
+  universidad: string;               // siglas
+  vacante: string;
+  fechaInicio: FechaSolo;
+  fechaFin: FechaSolo | null;
+  horasCompletadas: number | null;
+  estado: EstadoPractica;
+  evaluacionPracticante: EvaluacionDto | null;   // la que dio la empresa
+  puedeFinalizar: boolean;
+  puedeEvaluar: boolean;
+}
+export interface MiPracticaDto {             // GET /estudiantes/me/practicas
+  id: Guid;
+  empresa: Referencia;
+  vacante: string;
+  fechaInicio: FechaSolo;
+  fechaFin: FechaSolo | null;
+  horasCompletadas: number | null;
+  estado: EstadoPractica;
+  miEvaluacion: EvaluacionDto | null;          // la que dio el estudiante a la empresa
+  evaluacionRecibida: EvaluacionDto | null;    // la que le dio la empresa
+  puedeEvaluar: boolean;
+}
+export interface FinalizarPracticaRequest { fechaFin: FechaSolo; horasCompletadas: number; }
+export interface EvaluarRequest { calificacion: number; comentario?: string | null; }
+
+// ----- Reputación y rankings -----
+export interface ReputacionDto { promedio: number | null; totalEvaluaciones: number; }
+export interface RankingEmpresaDto {
+  posicion: number;
+  id: Guid;
+  nombre: string;
+  sector: string;
+  promedio: number;
+  totalEvaluaciones: number;
+}
+export interface RankingUniversidadDto {
+  posicion: number;
+  id: Guid;
+  nombre: string;
+  siglas: string;
+  promedio: number;
+  totalEvaluaciones: number;
+}

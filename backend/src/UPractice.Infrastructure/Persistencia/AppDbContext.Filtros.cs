@@ -17,7 +17,8 @@ namespace UPractice.Infrastructure.Persistencia;
 /// Los valores se leen de propiedades del propio DbContext: EF las convierte en parámetros en cada consulta,
 /// así el modelo se compila una sola vez y cada petición usa los datos de su propio usuario.
 /// Usuarios, Empresas y los catálogos no se filtran (el login busca por correo sin usuario autenticado);
-/// sus consultas se limitan en Application. IgnoreQueryFilters() solo se permite en login, seed y jobs internos.
+/// sus consultas se limitan en Application. IgnoreQueryFilters() solo se permite en login, seed, jobs internos y en los
+/// agregados anónimos de reputación y rankings (Features/Reputacion), que devuelven promedios y cantidades, nunca filas.
 /// </summary>
 public sealed partial class AppDbContext
 {

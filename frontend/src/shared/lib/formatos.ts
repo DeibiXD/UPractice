@@ -29,3 +29,13 @@ export function formatearFechaHora(valor: FechaISO | null | undefined): string {
     timeZone: ZONA_HONDURAS,
   }).format(fecha)
 }
+
+/** Promedio de 1 a 5 con un decimal, con el formato de Honduras ("4.5"). */
+export function formatearPromedio(promedio: number): string {
+  return promedio.toLocaleString('es-HN', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+}
+
+/** "1 evaluación" / "3 evaluaciones". */
+export function textoEvaluaciones(total: number): string {
+  return total === 1 ? '1 evaluación' : `${total} evaluaciones`
+}

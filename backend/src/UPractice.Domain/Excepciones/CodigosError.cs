@@ -14,6 +14,7 @@ public static class CodigosError
     public const string PostulacionDuplicada = "POSTULACION_DUPLICADA";
     public const string SiglasEnUso = "SIGLAS_EN_USO";
     public const string DominioEnUso = "DOMINIO_EN_USO";
+    public const string EvaluacionDuplicada = "EVALUACION_DUPLICADA";
     public const string FacultadNombreEnUso = "FACULTAD_NOMBRE_EN_USO";
     public const string CarreraNombreEnUso = "CARRERA_NOMBRE_EN_USO";
     public const string HabilidadNombreEnUso = "HABILIDAD_NOMBRE_EN_USO";
@@ -31,6 +32,7 @@ public static class CodigosError
     public const string EmpresaNoHabilitada = "EMPRESA_NO_HABILITADA";
     public const string LimiteCurriculums = "LIMITE_CURRICULUMS";
     public const string CarreraNoPermitida = "CARRERA_NO_PERMITIDA";
+    public const string PracticaNoFinalizada = "PRACTICA_NO_FINALIZADA";
     public const string HabilitacionYaResuelta = "HABILITACION_YA_RESUELTA";
 
     // ----- 403 · lo emite el filtro de autorización (D-17) -----
