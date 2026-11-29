@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
-import type { CambiarPasswordRequest, LoginRequest, UsuarioActualDto } from '@/shared/api/types'
+import type {
+  CambiarPasswordRequest,
+  LoginRequest,
+  RegistroEmpresaRequest,
+  RegistroEstudianteRequest,
+  UsuarioActualDto,
+} from '@/shared/api/types'
 import { authApi } from '@/shared/auth/authApi'
 import { AuthContext, type AuthContextValue } from '@/shared/auth/authContexto'
 import { sesion } from '@/shared/auth/sesion'
@@ -32,6 +38,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = useCallback(async (datos: LoginRequest) => {
     const respuesta = await authApi.login(datos)
     sesion.guardarToken(respuesta.accessToken)
+    try {
+      const actual = await authApi.me()
+      setUsuario(actual)
+      return actual
+    } catch (causa) {
+      sesion.cerrar()
+      setUsuario(null)
+      throw causa
+    }
+  }, [])
+
+  const registrarEstudiante = useCallback(async (datos: RegistroEstudianteRequest) => {
+    const respuesta = await authApi.registrarEstudiante(datos)
+    sesion.guardarToken(respuesta.accessToken)
+    setUsuario(respuesta.usuario)
+    return respuesta.usuario
+  }, [])
+
+  const registrarEmpresa = useCallback(async (datos: RegistroEmpresaRequest) => {
+    const respuesta = await authApi.registrarEmpresa(datos)
+    sesion.guardarToken(respuesta.accessToken)
     setUsuario(respuesta.usuario)
     return respuesta.usuario
   }, [])
@@ -49,8 +76,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const valor = useMemo<AuthContextValue>(
-    () => ({ usuario, cargando, login, cambiarPassword, logout }),
-    [usuario, cargando, login, cambiarPassword, logout],
+    () => ({ usuario, cargando, login, registrarEmpresa, registrarEstudiante, cambiarPassword, logout }),
+    [usuario, cargando, login, registrarEmpresa, registrarEstudiante, cambiarPassword, logout],
   )
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>
