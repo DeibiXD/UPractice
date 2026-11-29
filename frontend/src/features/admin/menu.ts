@@ -9,6 +9,13 @@ export const menu: ItemMenu[] = [
     orden: 10,
   },
   {
+    etiqueta: 'Habilidades',
+    ruta: '/admin/habilidades',
+    roles: ['SuperAdmin'],
+    descripcion: 'Administre el catálogo compartido de habilidades.',
+    orden: 15,
+  },
+  {
     etiqueta: 'Coordinadores',
     ruta: '/admin/coordinadores',
     roles: ['SuperAdmin'],

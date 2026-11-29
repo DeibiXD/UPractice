@@ -2,6 +2,7 @@ import Button from '@mui/material/Button'
 import Stack from '@mui/material/Stack'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { extraerError } from '@/shared/api/errores'
 import type { UniversidadAdminDto } from '@/shared/api/types'
 import { ChipEstado } from '@/shared/components/ChipEstado'
@@ -14,6 +15,7 @@ import { UniversidadDialog } from '../components/UniversidadDialog'
 
 export function UniversidadesPage() {
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
   const notificar = useNotificar()
   const [editando, setEditando] = useState<UniversidadAdminDto | null>(null)
   const [dialogAbierto, setDialogAbierto] = useState(false)
@@ -50,6 +52,12 @@ export function UniversidadesPage() {
       alinear: 'right',
       render: (universidad) => (
         <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end' }}>
+          <Button
+            size="small"
+            onClick={() => navigate(`/admin/universidades/${universidad.id}/facultades`)}
+          >
+            Facultades y carreras
+          </Button>
           <Button
             size="small"
             onClick={() => {
