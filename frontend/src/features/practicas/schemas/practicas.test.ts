@@ -33,6 +33,8 @@ describe('esquemas de prácticas', () => {
     expect(esquemaEvaluar.safeParse({ calificacion: 6, comentario: '' }).success).toBe(false)
     expect(esquemaEvaluar.safeParse({ calificacion: 3, comentario: 'x'.repeat(1000) }).success).toBe(true)
     expect(mensajes(esquemaEvaluar.safeParse({ calificacion: 3, comentario: 'x'.repeat(1001) }))).toEqual([MENSAJE_COMENTARIO])
+    // Como en el backend, los espacios exteriores no cuentan (el comentario se envía recortado).
+    expect(esquemaEvaluar.safeParse({ calificacion: 3, comentario: '  ' + 'x'.repeat(1000) + '  ' }).success).toBe(true)
   })
 
   it('contratación: exige elegir sí o no', () => {

@@ -36,6 +36,7 @@ function Formulario({ practica, enviar, onCerrar }: Omit<Props, 'practica'> & { 
     formState: { errors, isSubmitting },
   } = useForm<FinalizarPracticaFormulario>({
     resolver: zodResolver(esquemaFinalizarPractica),
+    mode: 'onChange',
     defaultValues: { fechaFin: '', horasCompletadas: '' },
   })
 

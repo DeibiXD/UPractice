@@ -24,7 +24,8 @@ export const esquemaEvaluar = z.object({
     .number()
     .nullable()
     .refine((valor) => valor !== null && Number.isInteger(valor) && valor >= 1 && valor <= 5, MENSAJE_CALIFICACION),
-  comentario: z.string().max(COMENTARIO_MAXIMO, MENSAJE_COMENTARIO),
+  // Igual que el backend: se cuenta sin los espacios exteriores (el comentario se envía recortado).
+  comentario: z.string().refine((valor) => valor.trim().length <= COMENTARIO_MAXIMO, MENSAJE_COMENTARIO),
 })
 export type EvaluarFormulario = z.infer<typeof esquemaEvaluar>
 

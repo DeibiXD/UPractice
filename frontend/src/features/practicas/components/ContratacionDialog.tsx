@@ -44,6 +44,7 @@ function Formulario({ practica, enviar, onCerrar }: Omit<Props, 'practica'> & { 
     formState: { errors, isSubmitting },
   } = useForm<ContratacionFormulario>({
     resolver: zodResolver(esquemaContratacion),
+    mode: 'onChange',
     defaultValues: { contratado: valorInicial(practica) },
   })
 

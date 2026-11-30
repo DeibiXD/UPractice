@@ -38,6 +38,7 @@ function Formulario({ practica, enviar, onCerrar }: Omit<Props, 'practica'> & { 
     formState: { errors, isSubmitting },
   } = useForm<EvaluarFormulario>({
     resolver: zodResolver(esquemaEvaluar),
+    mode: 'onChange',
     defaultValues: { calificacion: null, comentario: '' },
   })
   const comentario = useWatch({ control, name: 'comentario' })
