@@ -7,7 +7,9 @@ namespace UPractice.Api.Controllers;
 /// <summary>Solicitudes de habilitación de la empresa autenticada.</summary>
 [ApiController]
 [Route("api/v1/empresa/habilitaciones")]
-[Authorize(Roles = "AdminEmpresa")]
+// Consultar: todo el equipo (el reclutador necesita saber en qué universidades puede publicar, HU-E03).
+// Solicitar: solo el administrador.
+[Authorize(Roles = "AdminEmpresa,Reclutador")]
 [Produces("application/json")]
 public sealed class EmpresaController : ControllerBase
 {
@@ -23,6 +25,7 @@ public sealed class EmpresaController : ControllerBase
 
     /// <summary>Solicita una habilitación nueva o reintenta una solicitud rechazada.</summary>
     [HttpPost]
+    [Authorize(Roles = "AdminEmpresa")]
     [EndpointSummary("Solicita una habilitación universitaria")]
     [ProducesResponseType<HabilitacionEmpresaDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]

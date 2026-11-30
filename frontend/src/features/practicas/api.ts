@@ -4,6 +4,7 @@ import type {
   EvaluarRequest,
   FinalizarPracticaRequest,
   Guid,
+  MiPracticaDto,
   PracticaEmpresaDto,
   RegistrarContratacionRequest,
 } from '@/shared/api/types'
@@ -21,4 +22,11 @@ export const practicasApi = {
 
   registrarContratacion: async (id: Guid, datos: RegistrarContratacionRequest) =>
     (await http.post<PracticaEmpresaDto>(`/empresa/practicas/${id}/contratacion`, datos)).data,
+
+  // ----- Estudiante (HU-09) -----
+  /** Su práctica: como máximo una, porque solo puede aceptar una oferta. */
+  mias: async () => (await http.get<MiPracticaDto[]>('/estudiantes/me/practicas')).data,
+
+  evaluarEmpresa: async (id: Guid, datos: EvaluarRequest) =>
+    (await http.post<MiPracticaDto>(`/estudiantes/me/practicas/${id}/evaluacion`, datos)).data,
 }
