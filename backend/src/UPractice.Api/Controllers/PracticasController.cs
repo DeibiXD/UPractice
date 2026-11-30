@@ -40,6 +40,16 @@ public sealed class EmpresaPracticasController : ControllerBase
     public Task<PracticaEmpresaDto> Evaluar(
         Guid id, EvaluarRequest request, [FromServices] EvaluarPracticanteHandler handler, CancellationToken ct)
         => handler.EjecutarAsync(id, request, ct);
+
+    /// <summary>Indica si la empresa contrató al practicante (HU-E09). Solo con la práctica finalizada; se puede corregir.</summary>
+    [HttpPost("{id:guid}/contratacion")]
+    [ProducesResponseType<PracticaEmpresaDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    public Task<PracticaEmpresaDto> RegistrarContratacion(
+        Guid id, RegistrarContratacionRequest request, [FromServices] RegistrarContratacionHandler handler, CancellationToken ct)
+        => handler.EjecutarAsync(id, request, ct);
 }
 
 /// <summary>Práctica del estudiante y su evaluación de la empresa (HU-09).</summary>

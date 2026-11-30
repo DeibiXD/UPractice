@@ -59,6 +59,7 @@
 | `horasCompletadas` (HU-07) | Requerido, entero de 1 a 2000 | "Indique las horas completadas (1 a 2000)." |
 | `calificacion` (HU-09, HU-E08) | Requerida, entero de 1 a 5 | "Califique de 1 a 5." |
 | `comentario` (HU-09, HU-E08) | Opcional, máx. 1000 (se recorta; vacío = sin comentario) | "Máximo 1000 caracteres." |
+| `fueContratado` (HU-E09) | Requerido (sí o no) | "Indique si contrató al practicante." |
 
 ## Reglas semánticas (solo backend)
 
