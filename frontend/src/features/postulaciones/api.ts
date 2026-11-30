@@ -1,6 +1,7 @@
 import { http } from '@/shared/api/http'
 import type {
   CambiarEstadoPostulacionRequest,
+  CarreraDto,
   CrearPostulacionRequest,
   CurriculumDto,
   FiltroMisPostulacionesQuery,
@@ -26,6 +27,10 @@ export const postulacionesApi = {
     (await http.get<PaginaResultado<VacanteResumenDto>>('/vacantes', { params: filtro })).data,
 
   obtenerVacante: async (id: Guid) => (await http.get<VacanteDetalleDto>(`/vacantes/${id}`)).data,
+
+  /** Carreras activas de la universidad del estudiante, para el filtro de HU-04. */
+  carrerasDeUniversidad: async (universidadId: Guid) =>
+    (await http.get<CarreraDto[]>('/catalogos/carreras', { params: { universidadId } })).data,
 
   /** Los currículums del estudiante (HU-03). Se usa para elegir con cuál postularse. */
   listarMisCurriculums: async () => (await http.get<CurriculumDto[]>('/estudiantes/me/curriculums')).data,

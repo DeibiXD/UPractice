@@ -110,8 +110,8 @@ con la precisión de la columna `numeric(5,2)`, igual que los timestamps guardad
 En HU-E02 se recortan los espacios exteriores de nombres, apellidos y correo antes
 de validarlos y guardarlos. Los nombres opcionales vacíos se guardan como `null`;
 el correo se guarda en minúsculas. Las reglas de nombres reutilizan las de registro,
-incluidos acentos, apóstrofos y guiones. El formulario de esta HU debe aplicar esa
-misma normalización y esos mensajes al incorporar su esquema Zod.
+incluidos acentos, apóstrofos y guiones. El formulario (`features/empresa/schemas/usuario.schema.ts`) aplica esa
+misma normalización y esos mensajes, y envía los nombres opcionales vacíos como `null`.
 `rol` al crear y `activo` al cambiar el estado deben enviarse explícitamente;
 omitirlos o enviar tipos incorrectos devuelve el formato 400 de JSON/ModelState.
 La contraseña temporal se genera en el servidor y no es un campo del formulario.

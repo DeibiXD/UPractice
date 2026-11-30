@@ -28,7 +28,7 @@ function Dato({ etiqueta, children }: { etiqueta: string; children: ReactNode })
   )
 }
 
-/** Detalle de una vacante con el botón Postular (HU-05). Provisional de HU-04, ver VacantesPage. */
+/** HU-04: detalle de la vacante (requisitos, habilidades, cupos, cierre y reputación de la empresa) con el botón Postular (HU-05). */
 export function VacanteDetallePage() {
   const { id = '' } = useParams()
   const consulta = useVacante(id)
