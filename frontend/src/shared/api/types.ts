@@ -368,8 +368,10 @@ export interface PracticaEmpresaDto {        // GET /empresa/practicas
   horasCompletadas: number | null;
   estado: EstadoPractica;
   evaluacionPracticante: EvaluacionDto | null;   // la que dio la empresa
+  fueContratado: boolean | null;                 // HU-E09; null = la empresa aún no responde
   puedeFinalizar: boolean;
   puedeEvaluar: boolean;
+  puedeRegistrarContratacion: boolean;           // práctica finalizada (se puede corregir la respuesta)
 }
 export interface MiPracticaDto {             // GET /estudiantes/me/practicas
   id: Guid;
@@ -385,6 +387,7 @@ export interface MiPracticaDto {             // GET /estudiantes/me/practicas
 }
 export interface FinalizarPracticaRequest { fechaFin: FechaSolo; horasCompletadas: number; }
 export interface EvaluarRequest { calificacion: number; comentario?: string | null; }
+export interface RegistrarContratacionRequest { fueContratado: boolean; }   // POST /empresa/practicas/{id}/contratacion
 
 // ----- Reputación y rankings -----
 export interface ReputacionDto { promedio: number | null; totalEvaluaciones: number; }

@@ -10,7 +10,7 @@ using UPractice.Domain.Excepciones;
 namespace UPractice.Application.Features.Practicas;
 
 // =====================================================================================================================
-// Cierre de la práctica (HU-07, alcance reducido) y evaluación mutua (HU-09 y HU-E08).
+// Cierre de la práctica (HU-07, alcance reducido), evaluación mutua (HU-09 y HU-E08) y contratación (HU-E09).
 // La práctica nace al aceptar la oferta (ResponderOfertaHandler). La empresa la cierra con fecha y horas, y después
 // cada parte evalúa a la otra una sola vez (1 a 5 y un comentario). Ninguna consulta filtra por EmpresaId ni por
 // estudiante: los filtros globales de Practica y de las evaluaciones ya aíslan los datos.
@@ -31,8 +31,10 @@ public sealed record PracticaEmpresaDto(
     int? HorasCompletadas,
     EstadoPractica Estado,
     EvaluacionDto? EvaluacionPracticante,
+    bool? FueContratado,
     bool PuedeFinalizar,
-    bool PuedeEvaluar);
+    bool PuedeEvaluar,
+    bool PuedeRegistrarContratacion);
 
 /// <summary>Práctica vista por el estudiante: su evaluación a la empresa y la que recibió de ella.</summary>
 public sealed record MiPracticaDto(
@@ -51,6 +53,9 @@ public sealed record FinalizarPracticaRequest(DateOnly? FechaFin, int? HorasComp
 
 public sealed record EvaluarRequest(short? Calificacion, string? Comentario);
 
+/// <summary>Nullable a propósito: un cuerpo vacío no debe interpretarse como "no contratado".</summary>
+public sealed record RegistrarContratacionRequest(bool? FueContratado);
+
 public static class MensajesPracticas
 {
     public const string FechaFin = "Indique la fecha de cierre.";
@@ -59,6 +64,7 @@ public static class MensajesPracticas
     public const string Horas = "Indique las horas completadas (1 a 2000).";
     public const string Calificacion = "Califique de 1 a 5.";
     public const string Comentario = "Máximo 1000 caracteres.";
+    public const string Contratacion = "Indique si contrató al practicante.";
     public const int HorasMaximas = 2000;
     public const int ComentarioMaximo = 1000;
 }
@@ -84,6 +90,14 @@ public sealed class EvaluarValidator : AbstractValidator<EvaluarRequest>
     }
 }
 
+public sealed class RegistrarContratacionValidator : AbstractValidator<RegistrarContratacionRequest>
+{
+    public RegistrarContratacionValidator()
+    {
+        RuleFor(x => x.FueContratado).NotNull().WithMessage(MensajesPracticas.Contratacion);
+    }
+}
+
 internal static class ConsultasPractica
 {
     public static async Task<List<PracticaEmpresaDto>> DeEmpresaAsync(IQueryable<Practica> consulta, CancellationToken ct)
@@ -92,7 +106,7 @@ internal static class ConsultasPractica
             .OrderBy(p => p.Estado).ThenByDescending(p => p.FechaInicio)
             .Select(p => new
             {
-                p.Id, p.PostulacionId, p.FechaInicio, p.FechaFin, p.HorasCompletadas, p.Estado,
+                p.Id, p.PostulacionId, p.FechaInicio, p.FechaFin, p.HorasCompletadas, p.Estado, p.FueContratado,
                 p.Postulacion.Estudiante.Nombre1, p.Postulacion.Estudiante.Nombre2,
                 p.Postulacion.Estudiante.Apellido1, p.Postulacion.Estudiante.Apellido2,
                 Universidad = p.Postulacion.Estudiante.Universidad!.Siglas,
@@ -107,9 +121,10 @@ internal static class ConsultasPractica
             var evaluacion = f.Calificacion is null ? null : new EvaluacionDto(f.Calificacion.Value, f.Comentario);
             return new PracticaEmpresaDto(
                 f.Id, f.PostulacionId, Usuario.ArmarNombreCompleto(f.Nombre1, f.Nombre2, f.Apellido1, f.Apellido2),
-                f.Universidad, f.Vacante, f.FechaInicio, f.FechaFin, f.HorasCompletadas, f.Estado, evaluacion,
+                f.Universidad, f.Vacante, f.FechaInicio, f.FechaFin, f.HorasCompletadas, f.Estado, evaluacion, f.FueContratado,
                 PuedeFinalizar: f.Estado == EstadoPractica.EnCurso,
-                PuedeEvaluar: f.Estado == EstadoPractica.Finalizada && evaluacion is null);
+                PuedeEvaluar: f.Estado == EstadoPractica.Finalizada && evaluacion is null,
+                PuedeRegistrarContratacion: f.Estado == EstadoPractica.Finalizada);
         }).ToList();
     }
 
@@ -214,6 +229,25 @@ public sealed class EvaluarPracticanteHandler(IAppDbContext db)
             Calificacion = request.Calificacion!.Value, Comentario = ConsultasPractica.Comentario(request.Comentario),
         });
         await ConsultasPractica.GuardarEvaluacionAsync(db, ct);
+
+        return (await ConsultasPractica.DeEmpresaAsync(db.Practicas.Where(p => p.Id == id), ct)).Single();
+    }
+}
+
+/// <summary>
+/// POST /empresa/practicas/{id}/contratacion (HU-E09): la empresa indica si contrató al practicante al finalizar.
+/// Solo con la práctica finalizada. Se puede corregir mientras tanto: cuenta la última respuesta, para medir la empleabilidad.
+/// </summary>
+public sealed class RegistrarContratacionHandler(IAppDbContext db)
+{
+    public async Task<PracticaEmpresaDto> EjecutarAsync(Guid id, RegistrarContratacionRequest request, CancellationToken ct)
+    {
+        var practica = await ConsultasPractica.ExigirAsync(db, id, ct);
+        if (practica.Estado != EstadoPractica.Finalizada)
+            throw new ReglaNegocioException(CodigosError.PracticaNoFinalizada, "Solo se puede registrar la contratación de una práctica finalizada.");
+
+        practica.FueContratado = request.FueContratado!.Value;
+        await db.SaveChangesAsync(ct);
 
         return (await ConsultasPractica.DeEmpresaAsync(db.Practicas.Where(p => p.Id == id), ct)).Single();
     }

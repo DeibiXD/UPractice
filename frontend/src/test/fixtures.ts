@@ -1,6 +1,7 @@
 import type {
   CurriculumDto,
   MiPostulacionDetalleDto,
+  PracticaEmpresaDto,
   PostulanteDetalleDto,
   PostulanteResumenDto,
   VacanteDetalleDto,
@@ -117,6 +118,26 @@ export function vacanteEmpresa(cambios: Partial<VacanteEmpresaDto> = {}): Vacant
     creadaPor: 'Reclutador Demo',
     totalPostulaciones: 3,
     postulacionesPorEstado: { Enviada: 2, EnRevision: 1 },
+    ...cambios,
+  }
+}
+
+export function practicaEmpresa(cambios: Partial<PracticaEmpresaDto> = {}): PracticaEmpresaDto {
+  return {
+    id: 'pr1',
+    postulacionId: 'p1',
+    estudiante: 'Ana López',
+    universidad: 'UNAH',
+    vacante: 'Desarrollador Web',
+    fechaInicio: '2026-09-01',
+    fechaFin: null,
+    horasCompletadas: null,
+    estado: 'EnCurso',
+    evaluacionPracticante: null,
+    fueContratado: null,
+    puedeFinalizar: true,
+    puedeEvaluar: false,
+    puedeRegistrarContratacion: false,
     ...cambios,
   }
 }

@@ -126,6 +126,41 @@ public sealed class PracticasEvaluacionesTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task La_empresa_registra_si_contrato_al_practicante()
+    {
+        await using var e = new EscenarioPostulaciones(api);
+        var (estudiante, digital, practicaId) = await PracticaEnCursoAsync(e);
+        var hoy = api.Servicio<IFechaHonduras>().Hoy();
+        var ruta = $"{RutaEmpresa}/{practicaId}/contratacion";
+
+        // En curso: todavía no se puede, y la lista no trae respuesta ni permiso.
+        await RespuestasApi.ProblemaAsync(await digital.PostAsJsonAsync(ruta, new { fueContratado = true }), HttpStatusCode.UnprocessableEntity, "PRACTICA_NO_FINALIZADA");
+        var enCurso = (await Json(await digital.GetAsync(RutaEmpresa))).EnumerateArray().Single(p => p.GetProperty("id").GetGuid() == practicaId);
+        Assert.Equal(JsonValueKind.Null, enCurso.GetProperty("fueContratado").ValueKind);
+        Assert.False(enCurso.GetProperty("puedeRegistrarContratacion").GetBoolean());
+
+        Assert.Equal(HttpStatusCode.OK, (await digital.PostAsJsonAsync($"{RutaEmpresa}/{practicaId}/finalizar", new { fechaFin = hoy, horasCompletadas = 300 })).StatusCode);
+
+        // Un cuerpo vacío no cuenta como "no contratado".
+        Assert.Equal("Indique si contrató al practicante.", await RespuestasApi.ErrorCampoAsync(await digital.PostAsJsonAsync(ruta, new { }), "fueContratado"));
+
+        var contratado = await Json(await digital.PostAsJsonAsync(ruta, new { fueContratado = true }));
+        Assert.True(contratado.GetProperty("fueContratado").GetBoolean());
+        Assert.True(contratado.GetProperty("puedeRegistrarContratacion").GetBoolean());
+
+        // Se puede corregir: vale la última respuesta.
+        var corregido = await Json(await digital.PostAsJsonAsync(ruta, new { fueContratado = false }));
+        Assert.False(corregido.GetProperty("fueContratado").GetBoolean());
+        var listada = (await Json(await digital.GetAsync(RutaEmpresa))).EnumerateArray().Single(p => p.GetProperty("id").GetGuid() == practicaId);
+        Assert.False(listada.GetProperty("fueContratado").GetBoolean());
+
+        // Otra empresa: 404; el estudiante no usa esta ruta.
+        using var finanzas = await Cliente(Datos.ReclutadorFinanzas);
+        await RespuestasApi.ProblemaAsync(await finanzas.PostAsJsonAsync(ruta, new { fueContratado = true }), HttpStatusCode.NotFound);
+        Assert.Equal(HttpStatusCode.Forbidden, (await estudiante.PostAsJsonAsync(ruta, new { fueContratado = true })).StatusCode);
+    }
+
+    [Fact]
     public async Task Otra_empresa_otro_estudiante_y_otros_roles_no_acceden()
     {
         await using var e = new EscenarioPostulaciones(api);
