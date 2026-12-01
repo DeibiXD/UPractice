@@ -52,6 +52,7 @@ function SeleccionarCurriculumFormulario({
     formState: { errors, isSubmitting },
   } = useForm<SeleccionCurriculumFormulario>({
     resolver: zodResolver(esquemaSeleccionCurriculum),
+    mode: 'onChange',
     defaultValues: { curriculumId: '' },
   })
 
