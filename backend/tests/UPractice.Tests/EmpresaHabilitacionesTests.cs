@@ -62,6 +62,22 @@ public sealed class EmpresaHabilitacionesTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task El_reclutador_consulta_las_habilitaciones_de_su_empresa_pero_no_las_solicita()
+    {
+        // HU-E03: el formulario de vacantes ofrece solo carreras de universidades donde la empresa está aprobada.
+        using var admin = await api.ClienteAutenticadoAsync("admin@digitales.example.com", ApiFixture.PasswordDemo);
+        using var reclutador = await api.ClienteAutenticadoAsync("rrhh@digitales.example.com", ApiFixture.PasswordDemo);
+
+        var delAdmin = await admin.GetFromJsonAsync<List<HabilitacionEmpresaDto>>("/api/v1/empresa/habilitaciones", JsonOptions);
+        var delReclutador = await reclutador.GetFromJsonAsync<List<HabilitacionEmpresaDto>>("/api/v1/empresa/habilitaciones", JsonOptions);
+        Assert.NotEmpty(delReclutador!);
+        Assert.True(delAdmin!.Select(h => h.Id).ToHashSet().SetEquals(delReclutador!.Select(h => h.Id)));
+
+        var solicitud = await reclutador.PostAsJsonAsync("/api/v1/empresa/habilitaciones", new { universidadId = await UniversidadActivaAsync() });
+        Assert.Equal(HttpStatusCode.Forbidden, solicitud.StatusCode);
+    }
+
+    [Fact]
     public async Task Admin_empresa_solo_lista_sus_habilitaciones()
     {
         var digital = await api.ClienteAutenticadoAsync("admin@digitales.example.com", ApiFixture.PasswordDemo);
