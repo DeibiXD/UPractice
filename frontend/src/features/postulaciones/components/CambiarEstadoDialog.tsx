@@ -88,7 +88,7 @@ function CambiarEstadoFormulario({
             <TextField
               select
               label="Nuevo estado"
-              slotProps={{ select: { native: true } }}
+              slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
               {...register('nuevoEstado')}
               error={Boolean(errors.nuevoEstado)}
               helperText={errors.nuevoEstado?.message}

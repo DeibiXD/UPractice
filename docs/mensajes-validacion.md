@@ -1,6 +1,6 @@
 # Mensajes de validación (FluentValidation ↔ Zod)
 
-> Fuente: S5.7 de `docs/fase-1/UPractice-Fase1.md`. Backend y frontend usan **el mismo texto, carácter por carácter**.
+> Fuente: S5.7 de `docs/FASES/UPractice-Fase1.md`. Backend y frontend usan **el mismo texto, carácter por carácter**.
 > Si cambia un mensaje, se cambia aquí, en el validador de C# y en el esquema Zod en el mismo PR.
 
 ## Reglas sintácticas (se validan en los dos lados)
@@ -118,7 +118,7 @@ La contraseña temporal se genera en el servidor y no es un campo del formulario
 
 ## Cómo se comprueba la simetría
 
-HU-04 reutiliza el mensaje de `modalidad` para su filtro opcional. `busqueda` se recorta y un texto vacío o de espacios equivale a omitir el filtro. Un `carreraId` bien formado pero sin vacantes coincidentes produce una página vacía; no se valida como selección de creación. Los formatos inválidos de UUID, booleano, enum o entero usan el error 400 compartido de ModelState. El cálculo informativo de `cumploRequisitos` se describe en [la guía de HU-04](pruebas/HU-04.md); no altera las guardias de postulación.
+HU-04 reutiliza el mensaje de `modalidad` para su filtro opcional. `busqueda` se recorta y un texto vacío o de espacios equivale a omitir el filtro. Un `carreraId` bien formado pero sin vacantes coincidentes produce una página vacía; no se valida como selección de creación. Los formatos inválidos de UUID, booleano, enum o entero usan el error 400 compartido de ModelState. El indicador `cumploRequisitos` es solo informativo: no altera las guardias de postulación.
 
 1. En un formulario, quitar temporalmente el `zodResolver`.
 2. Enviar datos inválidos.

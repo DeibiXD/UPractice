@@ -74,13 +74,6 @@ se reconstruyen la BD y los datos demo. El volumen de archivos (PDF de T-08) se 
 pruebas (PostgreSQL real con Testcontainers), `frontend-ci.yml` corre lint, pruebas y build, y
 `docker-ci.yml` levanta este mismo `docker compose` y comprueba que la API, el frontend y CORS respondan.
 
-La [guía de verificación de T-06](docs/pruebas/T-06.md) detalla el arranque,
-las pruebas de persistencia y cómo comprobar la ejecución sin privilegios.
-
-Para probar a mano el flujo de postulaciones (estudiante y empresa) sigue la
-[guía de postulaciones](docs/pruebas/frontend-postulaciones.md); necesita también la rama del backend
-con los currículums.
-
 ## Correr el backend con .NET local
 
 ```bash
@@ -109,13 +102,13 @@ El catálogo público está en `GET /api/v1/catalogos/universidades`. El registr
 
 **Archivos (T-08):** los PDF se guardan con `IAlmacenamientoArchivos` y la BD solo guarda la llave (`ArchivoKey`, S3.8). Por defecto `Storage:Proveedor=Local`: los archivos quedan en la carpeta `storage/` del directorio de trabajo, `backend/src/UPractice.Api/storage/` con `dotnet run` (ignorada por git; en Docker, `Storage__RutaLocal=/app/storage` con un volumen) y las descargas usan URL firmadas hacia `GET /api/v1/archivos/local`, válidas 5 minutos. `Storage:UrlBaseLocal` debe ser la URL con la que el navegador llega a la API (`http://localhost:5294` con `dotnet run`, `http://localhost:8080` en Docker). Si no se define `Storage:ClaveFirmaLocal` (Base64, ≥ 32 bytes), se genera una al azar y los enlaces mueren al reiniciar. En Render: `Storage__Proveedor=Supabase`, `Storage__SupabaseUrl`, `Storage__SupabaseClave` (clave *secret* / *service_role*, solo en Render) y `Storage__Bucket=upractice-archivos` (bucket **privado**).
 
-**HU-E03 (backend):** `POST /api/v1/empresa/vacantes` permite crear borradores y publicar con carreras habilitadas para la empresa autenticada. La [guía de prueba](docs/pruebas/HU-E03.md) explica cómo obtener IDs del seed, enviar solicitudes en Swagger y comprobar las respuestas. Los catálogos GET se integran como dependencias compartidas.
+**HU-E03 (backend):** `POST /api/v1/empresa/vacantes` permite crear borradores y publicar con carreras habilitadas para la empresa autenticada. Se prueba en Swagger con los IDs del seed. Los catálogos GET se integran como dependencias compartidas.
 
-**HU-E04 (backend):** listado paginado, detalle, edición y cambio de estado de vacantes propias. La [guía de gestión](docs/pruebas/HU-E04.md) describe las cuatro rutas, el vencimiento según Honduras y las comprobaciones de permisos y aislamiento.
+**HU-E04 (backend):** listado paginado, detalle, edición y cambio de estado de vacantes propias. Las vacantes vencidas (según la fecha de Honduras) se muestran como Cerradas.
 
-**HU-04 (backend):** `GET /api/v1/vacantes` y `GET /api/v1/vacantes/{id}` permiten al estudiante explorar vacantes vigentes de empresas aprobadas en su universidad. La [guía de exploración](docs/pruebas/HU-04.md) describe filtros, paginación e indicadores personalizados.
+**HU-04 (backend):** `GET /api/v1/vacantes` y `GET /api/v1/vacantes/{id}` permiten al estudiante explorar vacantes vigentes de empresas aprobadas en su universidad. Admite filtros por texto, carrera, modalidad y remuneración, con paginación.
 
-**HU-E02 (backend):** los endpoints de `/api/v1/empresa/usuarios` permiten al `AdminEmpresa` listar, crear, desactivar y reactivar cuentas de su empresa. La [guía de prueba](docs/pruebas/HU-E02.md) cubre la contraseña temporal, el cambio obligatorio, los permisos y el aislamiento. El formulario y su esquema Zod corresponden a la entrega de frontend.
+**HU-E02 (backend):** los endpoints de `/api/v1/empresa/usuarios` permiten al `AdminEmpresa` listar, crear, desactivar y reactivar cuentas de su empresa. La cuenta nueva recibe una contraseña temporal que debe cambiar en su primer ingreso.
 
 **HU-02, HU-03 y HU-C02 (backend + frontend):** el estudiante completa su perfil académico en `/estudiante/perfil` (carrera del catálogo de su universidad, número de cuenta único en ella, índice 0–100; queda Pendiente), sus habilidades y si las empresas ven su índice; sube hasta 5 versiones de su CV en `/estudiante/curriculums` (PDF ≤ 5 MB, la primera queda principal, eliminar es baja lógica y las empresas conservan el CV adjunto; `GET /empresa/postulaciones/{id}/curriculum/descarga`). La coordinación verifica o rechaza con observación en `/coordinacion/estudiantes`; al verificar, los datos académicos quedan bloqueados (422 `PERFIL_VERIFICADO_INMUTABLE`). Catálogos nuevos: `GET /api/v1/catalogos/carreras?universidadId=` y `GET /api/v1/catalogos/habilidades`. Para probar: con `pedro.garcia@unah.hn` (Pendiente) y `coordinacion@unah.hn`.
 

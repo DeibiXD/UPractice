@@ -66,7 +66,7 @@ export function PostulantesVacantePage() {
             label="Estado"
             value={estado}
             onChange={(e) => setEstado(e.target.value as EstadoPostulacion | '')}
-            slotProps={{ select: { native: true } }}
+            slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
             sx={{ minWidth: 200 }}
           >
             <option value="">Todos</option>
@@ -81,7 +81,7 @@ export function PostulantesVacantePage() {
             label="Requisitos"
             value={requisitos}
             onChange={(e) => setRequisitos(e.target.value as '' | 'si' | 'no')}
-            slotProps={{ select: { native: true } }}
+            slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
             sx={{ minWidth: 200 }}
           >
             <option value="">Todos</option>

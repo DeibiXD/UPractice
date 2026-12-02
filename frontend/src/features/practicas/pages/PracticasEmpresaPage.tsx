@@ -113,7 +113,9 @@ export function PracticasEmpresaPage() {
           label="Estado"
           value={estado}
           onChange={(evento) => setEstado(evento.target.value as EstadoPractica | '')}
-          sx={{ maxWidth: 220 }}
+          // Con el valor vacío, mostrar "Todas" y dejar la etiqueta arriba (sin esto el campo se ve vacío).
+          slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
+          sx={{ maxWidth: 220, minWidth: 180 }}
         >
           <MenuItem value="">Todas</MenuItem>
           {ESTADOS_PRACTICA.map((e) => (

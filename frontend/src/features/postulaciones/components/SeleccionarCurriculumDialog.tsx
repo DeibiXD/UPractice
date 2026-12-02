@@ -115,7 +115,7 @@ function SeleccionarCurriculumFormulario({
               select
               fullWidth
               label="Currículum"
-              slotProps={{ select: { native: true } }}
+              slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
               {...register('curriculumId')}
               error={Boolean(errors.curriculumId)}
               helperText={errors.curriculumId?.message}
