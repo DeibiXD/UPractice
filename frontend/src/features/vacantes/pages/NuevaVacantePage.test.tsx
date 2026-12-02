@@ -44,7 +44,8 @@ const montar = () =>
     destinos: [{ path: '/empresa/vacantes', texto: 'PANEL DE VACANTES' }],
   })
 
-describe('NuevaVacantePage (HU-E03)', () => {
+// Estas pruebas llenan el formulario completo campo por campo; con toda la suite en paralelo pueden pasar de los 5 s por defecto.
+describe('NuevaVacantePage (HU-E03)', { timeout: 15_000 }, () => {
   it('solo ofrece carreras de universidades aprobadas y guarda como borrador', async () => {
     vi.mocked(api.habilitaciones).mockResolvedValue([
       habilitacion('u1', 'UNAH', 'Aprobada'),
