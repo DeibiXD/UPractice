@@ -36,7 +36,7 @@ export function MisPostulacionesPage() {
           label="Estado"
           value={estado}
           onChange={(e) => setEstado(e.target.value as EstadoPostulacion | '')}
-          slotProps={{ select: { native: true } }}
+          slotProps={{ select: { native: true }, inputLabel: { shrink: true } }}
           sx={{ minWidth: 220 }}
         >
           <option value="">Todos</option>

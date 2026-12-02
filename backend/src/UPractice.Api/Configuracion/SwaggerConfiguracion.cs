@@ -9,7 +9,7 @@ public static class SwaggerConfiguracion
         services.AddOpenApi(o => o.AddDocumentTransformer((documento, _, _) =>
         {
             documento.Info.Title = "UPractice API";
-            documento.Info.Description = "Contrato vivo de la API (S5 de docs/fase-1/UPractice-Fase1.md). "
+            documento.Info.Description = "Contrato vivo de la API (S5 de docs/FASES/UPractice-Fase1.md). "
                 + "Para probar: POST /api/v1/auth/login, copiar accessToken y pegarlo en Authorize.";
             documento.Components ??= new OpenApiComponents();
             documento.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();

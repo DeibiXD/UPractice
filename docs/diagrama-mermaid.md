@@ -2,7 +2,7 @@
 
 Herramienta para exportar la imagen: https://mermaid.live/ (GitHub también renderiza el bloque de abajo).
 
-**Cambios respecto a la versión 3** (decisiones D-22 y D-23 de `docs/fase-1/UPractice-Fase1.md`):
+**Cambios respecto a la versión 3** (decisiones D-22 y D-23 de `docs/FASES/UPractice-Fase1.md`):
 
 - Se conserva el nombre dividido en `Usuarios` (`Nombre1`, `Nombre2`, `Apellido1`, `Apellido2`).
 - **Multi-tenant:** toda tabla transaccional principal lleva `EmpresaId` como **FK a `Empresas`** (lineamiento de la Fase 1). La PK es solo `Id`: `(Id, EmpresaId)` no puede ser PK porque `Id` ya es único (sería una superllave, no una llave candidata mínima). `(Id, EmpresaId)` queda como **clave alterna (UK)** en las tablas padre para que las hijas usen una **FK compuesta** y su `EmpresaId` nunca difiera del padre.
